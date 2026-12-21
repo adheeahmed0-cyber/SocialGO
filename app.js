@@ -55,7 +55,7 @@
     if (!requireConfig()) { emptyState('Your community starts here', 'Connect Supabase to show real posts from members.'); return; }
     $('#feed').innerHTML = `<div class="empty-state"><div class="empty-icon">✦</div><h3>Loading videos…</h3><p>Getting the latest from SocialGO.</p></div>`;
 
-    let query = db.from('videos').select('*, profiles(display_name,username), likes(user_id), comments(id)').order('created_at', {ascending:false}).limit(60);
+    let query = db.from('videos').select('*, profiles!video_user_id_fkey(display_name,username), likes(user_id), comments(id)').order('created_at', {ascending:false}).limit(60);
     if (mode === 'following') {
       if (!state.user) { emptyState('Log in to see your following feed', 'Follow creators to see their latest videos here.', '<button class="primary-btn" id="emptyLogin">Log in</button>'); $('#emptyLogin')?.addEventListener('click', openAuth); return; }
       const { data: follows, error: followError } = await db.from('follows').select('following_id').eq('follower_id', state.user.id);
@@ -110,7 +110,7 @@
       db.from('videos').select('*',{count:'exact',head:true}).eq('user_id',userId),
       db.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
       db.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',userId),
-      db.from('videos').select('*,profiles(display_name,username),likes(user_id),comments(id)').eq('user_id',userId).order('created_at',{ascending:false}).limit(60)
+      db.from('videos').select('*,profiles!video_user_id_fkey(display_name,username),likes(user_id),comments(id)').eq('user_id',userId).order('created_at',{ascending:false}).limit(60)
     ]);
     let following = false;
     if (state.user && state.user.id !== userId) { const { data } = await db.from('follows').select('following_id').eq('follower_id',state.user.id).eq('following_id',userId).maybeSingle(); following = !!data; }
