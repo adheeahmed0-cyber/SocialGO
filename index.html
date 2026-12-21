@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101019" />
+  <meta name="description" content="SocialGO — discover, share and connect." />
+  <title>SocialGO — Discover. Share. Connect.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="SocialGO home"><span class="brand-mark">S</span><span>Social<span class="brand-go">GO</span></span></a>
+      <div class="side-label">MENU</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home"><span>⌂</span> Discover</button>
+        <button class="nav-item" data-view="following"><span>♡</span> Following</button>
+        <button class="nav-item" data-view="profile"><span>◉</span> My profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-note"><span class="spark">✦</span><strong>Your space.</strong><p>Your voice. Your community. Share something worth seeing.</p></div>
+        <div class="sidebar-user" id="sidebarUser"><div class="avatar">?</div><div><strong>Guest</strong><small>Not signed in</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <a class="mobile-brand" href="#home"><span class="brand-mark">S</span> Social<span class="brand-go">GO</span></a>
+        <label class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search videos, creators or topics" autocomplete="off"></label>
+        <div class="top-actions"><button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">☼</button><button class="outline-btn" id="authBtn">Log in</button><button class="primary-btn" id="createBtn">＋ Create</button></div>
+      </header>
+
+      <section class="welcome-row" id="welcomeRow">
+        <div><div class="eyebrow">YOUR COMMUNITY, YOUR WAY</div><h1 id="welcomeTitle">Discover your next favourite.</h1><p id="welcomeSub">Real people. Real uploads. Your own corner of the internet.</p></div>
+        <div class="welcome-orb">✳</div>
+      </section>
+
+      <section class="config-warning" id="configWarning" hidden>
+        <strong>One-time setup needed</strong>
+        <p>SocialGO's front end is ready, but it is not connected to a database yet. Add your Supabase project URL and publishable key in <code>config.js</code>, then run <code>supabase_setup.sql</code>. Follow <code>README.txt</code>.</p>
+      </section>
+
+      <div class="feed-toolbar"><div><span class="eyebrow" id="feedEyebrow">THE COMMUNITY FEED</span><h2 id="feedTitle">Fresh from the community</h2></div><div class="feed-tabs"><button class="tab active" id="forYouTab">For you</button><button class="tab" id="followingTab">Following</button></div></div>
+      <section id="feed" class="feed-grid" aria-live="polite"><div class="empty-state"><div class="empty-icon">✦</div><h3>Loading SocialGO…</h3><p>Connecting to your community.</p></div></section>
+
+      <section class="profile-panel" id="profilePanel" hidden></section>
+      <footer class="footer"><span>© <span id="year"></span> SocialGO</span><span>Discover. Share. Connect.</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-view="home">⌂<small>Discover</small></button><button data-view="following">♡<small>Following</small></button><button data-view="profile">◉<small>Profile</small></button><button id="mobileCreate">＋<small>Create</small></button></nav>
+
+  <!-- Authentication dialog -->
+  <dialog class="modal" id="authModal">
+    <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
+    <div class="modal-heading"><span class="eyebrow">WELCOME TO SOCIALGO</span><h2 id="authTitle">Come on in.</h2><p id="authDescription">Log in to your account or create a new one.</p></div>
+    <form id="authForm" class="form-stack">
+      <label id="nameField" hidden>Display name<input id="displayNameInput" type="text" maxlength="40" placeholder="Your name"></label>
+      <label>Email address<input id="emailInput" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input id="passwordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <button class="primary-btn full-btn" id="authSubmit" type="submit">Log in</button>
+    </form>
+    <p class="switch-auth" id="switchAuthText">New to SocialGO? <button id="switchAuth" type="button">Create an account</button></p>
+    <p class="form-message" id="authMessage" role="status"></p>
+  </dialog>
+
+  <!-- Create video dialog -->
+  <dialog class="modal modal-wide" id="createModal">
+    <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
+    <div class="modal-heading"><span class="eyebrow">SHARE WITH YOUR COMMUNITY</span><h2>Create a post.</h2><p>Upload a video that you own or have permission to share.</p></div>
+    <form id="uploadForm" class="form-stack">
+      <label>Video title<input id="videoTitle" type="text" maxlength="100" required placeholder="Give your video a title"></label>
+      <label>Description<textarea id="videoDescription" rows="3" maxlength="1000" placeholder="Tell people about your video..."></textarea></label>
+      <label>Category<select id="videoCategory"><option>General</option><option>Entertainment</option><option>Education</option><option>Gaming</option><option>Music</option><option>Travel</option><option>Technology</option><option>Lifestyle</option><option>Sports</option></select></label>
+      <label class="file-picker">Choose a video file<input id="videoFile" type="file" accept="video/*" required><span id="fileName">MP4, WebM or another browser-supported video · max 50 MB on the free starter setup</span></label>
+      <div class="upload-progress" id="uploadProgress" hidden><div id="uploadProgressBar"></div></div>
+      <button class="primary-btn full-btn" id="uploadSubmit" type="submit">Publish video ↗</button>
+      <p class="tiny-note">Please do not upload copyrighted, private or harmful content. Published videos are publicly viewable.</p>
+    </form>
+    <p class="form-message" id="uploadMessage" role="status"></p>
+  </dialog>
+
+  <!-- Comments dialog -->
+  <dialog class="modal" id="commentsModal">
+    <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
+    <div class="modal-heading"><span class="eyebrow">COMMUNITY</span><h2>Comments</h2></div>
+    <div id="commentsList" class="comments-list"></div>
+    <form id="commentForm" class="comment-form"><input id="commentInput" maxlength="500" placeholder="Write a comment…" required><button class="primary-btn" type="submit">Send</button></form>
+    <p class="form-message" id="commentMessage" role="status"></p>
+  </dialog>
+
+  <!-- Edit profile dialog -->
+  <dialog class="modal" id="editProfileModal">
+    <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
+    <div class="modal-heading"><span class="eyebrow">YOUR IDENTITY</span><h2>Edit profile.</h2></div>
+    <form id="editProfileForm" class="form-stack"><label>Display name<input id="editDisplayName" maxlength="40" required></label><label>Bio<textarea id="editBio" maxlength="180" rows="3"></textarea></label><button class="primary-btn full-btn">Save changes</button></form>
+    <p class="form-message" id="profileMessage" role="status"></p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
