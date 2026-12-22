@@ -135,17 +135,19 @@
     return `<article class="video-card" data-video-id="${esc(v.id)}"><video class="video-frame" controls playsinline preload="metadata" src="${esc(v.video_url)}"></video><div class="video-info"><div class="creator-line"><div class="avatar">${esc(initials(author))}</div><div class="creator-meta"><strong>${esc(author)}</strong><small>@${esc(v.profiles?.username || 'member')} · ${esc(when(v.created_at))}</small></div>${!own&&state.user?`<button class="follow-btn ${isFollowing?'following':''}" data-follow-id="${esc(v.user_id)}">${isFollowing?'Following ✓':'＋ Follow'}</button>`:''}</div><h3>${esc(v.title)}</h3><p class="description">${esc(v.description||'')}</p><div class="video-meta"><span>${esc(v.category||'General')}</span><span>${(v.likes||[]).length} likes · ${(v.comments||[]).length} comments</span></div><div class="video-actions"><button class="action-btn like-btn ${liked?'liked':''}" data-like-id="${esc(v.id)}">${liked?'♥':'♡'} ${(v.likes||[]).length}</button><button class="action-btn comment-btn" data-comment-id="${esc(v.id)}">▢ Comment (${(v.comments||[]).length})</button>${own?`<button class="action-btn delete-btn" data-delete-id="${esc(v.id)}">Delete</button>`:''}</div></div></article>`;
   }
   async function openMessages() {
-    if (!requireConfig() || !requireUser()) return;
+  if (!requireConfig() || !requireUser()) return;
 
-    state.chatUser = null;
-    $('#messageSearchInput').value = '';
-    $('#messageSearchResults').innerHTML = '';
-    $('#chatPanel').hidden = true;
-    msg('#messageStatus', '');
+  state.chatUser = null;
+  $('#messageSearchInput').value = '';
+  $('#messageSearchResults').innerHTML = '';
+  $('#chatPanel').hidden = true;
+  $('#chatPlaceholder').hidden = false;
+  $('#messagesLayout').classList.remove('chat-active');
+  msg('#messageStatus', '');
 
-    showDialog($('#messagesModal'));
-    await loadConversations();
-  }
+  showDialog($('#messagesModal'));
+  await loadConversations();
+}
 
   async function loadConversations() {
     const [sent, received] = await Promise.all([
