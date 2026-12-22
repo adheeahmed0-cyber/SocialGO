@@ -299,13 +299,20 @@
     const all = [...(sent.data || []), ...incoming]
       .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
 
-   $('#messagesList').innerHTML = all.length
+  $('#messagesList').innerHTML = all.length
   ? all.map(m => `
       <div class="chat-message-row ${m.sender_id === state.user.id ? 'sent' : 'received'}">
         <div class="chat-message-bubble">
           <strong>${m.sender_id === state.user.id ? 'You' : esc(state.chatUser.name)}</strong>
           <p>${esc(m.content)}</p>
           <small>${esc(when(m.created_at))}</small>
+          ${m.sender_id === state.user.id ? `
+            <button type="button"
+              class="delete-message-btn"
+              data-delete-message="${esc(m.id)}">
+              Delete for everyone
+            </button>
+          ` : ''}
         </div>
       </div>
     `).join('')
@@ -563,4 +570,29 @@ await loadFeed('all');
     });
   }
   boot();
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-delete-message]');
+
+  if (!button) return;
+
+  const messageId = button.dataset.deleteMessage;
+
+  if (!confirm('Delete this message for everyone?')) return;
+
+  button.disabled = true;
+
+  const { error } = await db
+    .from('messages')
+    .delete()
+    .eq('id', messageId)
+    .eq('sender_id', state.user.id);
+
+  if (error) {
+    alert(error.message);
+    button.disabled = false;
+    return;
+  }
+
+  button.closest('.chat-message-row')?.remove();
+});
 })();
