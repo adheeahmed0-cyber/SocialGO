@@ -99,29 +99,37 @@
   <div class="messages-layout" id="messagesLayout">
 
     <aside class="messages-sidebar" id="messagesSidebar">
-      <div class="messages-topbar">
-        <div>
-          <span class="eyebrow">SOCIALGO PRIVATE</span>
-          <h2>Messages</h2>
-        </div>
-        <form method="dialog">
-          <button class="close-btn" aria-label="Close">×</button>
-        </form>
-      </div>
+  <div class="messages-topbar">
+    <div>
+      <span class="eyebrow">SOCIALGO PRIVATE</span>
+      <h2>Messages</h2>
+    </div>
+    <form method="dialog">
+      <button class="close-btn" aria-label="Close">×</button>
+    </form>
+  </div>
 
-      <div class="messages-search">
-        <input id="messageSearchInput" placeholder="Search people..." autocomplete="off">
-        <button id="messageSearchBtn" type="button" aria-label="Search">⌕</button>
-      </div>
+  <div class="messages-search">
+    <input id="messageSearchInput"
+      placeholder="Search contacts..."
+      autocomplete="off">
+    <button id="messageSearchBtn" type="button"
+      aria-label="Search">⌕</button>
+  </div>
 
-      <div id="messageSearchResults" class="messages-search-results"></div>
+  <div class="messages-list-heading">
+    <span>ALL CONTACTS</span>
+  </div>
 
-      <div class="messages-list-heading">
-        <span>YOUR CHATS</span>
-      </div>
+  <div id="messageSearchResults"
+    class="messages-search-results contact-list"></div>
 
-      <div id="conversationList" class="conversation-list"></div>
-    </aside>
+  <div class="messages-list-heading">
+    <span>RECENT CHATS</span>
+  </div>
+
+  <div id="conversationList" class="conversation-list"></div>
+</aside>
 
     <section class="messages-main">
       <div id="chatPlaceholder" class="chat-placeholder">
