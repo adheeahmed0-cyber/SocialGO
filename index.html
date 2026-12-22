@@ -93,7 +93,39 @@
     <form id="commentForm" class="comment-form"><input id="commentInput" maxlength="500" placeholder="Write a comment…" required><button class="primary-btn" type="submit">Send</button></form>
     <p class="form-message" id="commentMessage" role="status"></p>
   </dialog>
+    <!-- Messages dialog -->
+  <dialog class="modal" id="messagesModal">
+    <form method="dialog" class="modal-close-row">
+      <button class="close-btn" aria-label="Close">×</button>
+    </form>
 
+    <div class="modal-heading">
+      <span class="eyebrow">PRIVATE CHAT</span>
+      <h2>Messages</h2>
+    </div>
+
+    <div class="form-stack">
+      <label>Find a member
+        <input id="messageSearchInput" placeholder="Search username or name">
+      </label>
+      <button class="primary-btn" id="messageSearchBtn" type="button">Search</button>
+    </div>
+
+    <div id="messageSearchResults" class="comments-list"></div>
+    <div id="conversationList" class="comments-list"></div>
+
+    <div id="chatPanel" hidden>
+      <h3 id="chatTitle">Conversation</h3>
+      <div id="messagesList" class="comments-list"></div>
+
+      <form id="messageForm" class="comment-form">
+        <input id="messageInput" maxlength="4000" placeholder="Write a message..." required>
+        <button class="primary-btn" type="submit">Send</button>
+      </form>
+    </div>
+
+    <p class="form-message" id="messageStatus" role="status"></p>
+  </dialog>
   <!-- Edit profile dialog -->
   <dialog class="modal" id="editProfileModal">
     <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
