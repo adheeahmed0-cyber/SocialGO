@@ -461,3 +461,105 @@ body.light{--bg:#f4f5f1;--panel:#fff;--panel2:#f6f7f2;--line:#e1e3dc;--text:#202
   letter-spacing: 1px;
   color: var(--muted);
 }
+/* SocialGO WhatsApp Style Contact & Recent Chat UI */
+
+.messages-search-results.contact-list,
+#conversationList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.contact-item,
+#conversationList > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 11px 14px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(128,128,128,.18) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+}
+
+#conversationList > button {
+  display: grid !important;
+  grid-template-columns: 48px minmax(0,1fr);
+  column-gap: 13px;
+  align-items: center;
+  text-align: left !important;
+}
+
+#conversationList > button::before {
+  content: "👤";
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg,#167d68,#25a58a);
+  font-size: 22px;
+}
+
+#conversationList > button br {
+  display: none;
+}
+
+#conversationList > button strong {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#conversationList > button small {
+  grid-column: 2;
+  grid-row: 2;
+  display: block;
+  color: var(--muted) !important;
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contact-item:hover,
+#conversationList > button:hover {
+  background: rgba(128,128,128,.12) !important;
+}
+
+.contact-avatar {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+}
+
+.contact-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-details strong {
+  font-size: 14px;
+}
+
+.contact-details small {
+  font-size: 12px;
+}
