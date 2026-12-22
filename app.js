@@ -489,6 +489,22 @@
     if(error){msg('#profileMessage',error.message,true);return;}
     state.profile=data; setUserUI(); closeDialog($('#editProfileModal')); toast('Profile updated.'); await openProfile(state.user.id);
   }
+// Double-click message to show delete option
+document.addEventListener('dblclick', (event) => {
+  const bubble = event.target.closest(
+    '.chat-message-row.sent .chat-message-bubble'
+  );
+
+  if (!bubble) return;
+
+  document.querySelectorAll(
+    '#messagesList .chat-message-bubble.show-delete'
+  ).forEach(item => {
+    if (item !== bubble) item.classList.remove('show-delete');
+  });
+
+  bubble.classList.toggle('show-delete');
+});
 
   // Global event delegation for cards, including profile cards.
   document.addEventListener('click', (event) => {
