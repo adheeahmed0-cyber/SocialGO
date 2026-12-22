@@ -299,15 +299,17 @@
     const all = [...(sent.data || []), ...incoming]
       .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
 
-    $('#messagesList').innerHTML = all.length
-      ? all.map(m => `
-          <div class="comment-item">
-            <strong>${m.sender_id === state.user.id ? 'You' : esc(state.chatUser.name)}</strong>
-            <small>${esc(when(m.created_at))}</small>
-            <p>${esc(m.content)}</p>
-          </div>
-        `).join('')
-      : '<p class="tiny-note">Start your conversation!</p>';
+   $('#messagesList').innerHTML = all.length
+  ? all.map(m => `
+      <div class="chat-message-row ${m.sender_id === state.user.id ? 'sent' : 'received'}">
+        <div class="chat-message-bubble">
+          <strong>${m.sender_id === state.user.id ? 'You' : esc(state.chatUser.name)}</strong>
+          <p>${esc(m.content)}</p>
+          <small>${esc(when(m.created_at))}</small>
+        </div>
+      </div>
+    `).join('')
+  : '<p class="tiny-note">Start your conversation!</p>';
 
     const unread = incoming.filter(m => !m.read_at).map(m => m.id);
 
