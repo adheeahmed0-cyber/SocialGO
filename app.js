@@ -255,21 +255,23 @@
         ).join('')
       : '<p class="tiny-note">No members found.</p>';
   }
-    async function openChat(userId, name, username) {
-    if (!requireUser()) return;
+   async function openChat(userId, name, username) {
+  if (!requireUser()) return;
 
-    state.chatUser = {
-      id: userId,
-      name: name,
-      username: username
-    };
+  state.chatUser = {
+    id: userId,
+    name: name,
+    username: username
+  };
 
-    $('#chatPanel').hidden = false;
-    $('#chatTitle').textContent = 'Chat with ' + name;
-    msg('#messageStatus', '');
+  $('#chatPanel').hidden = false;
+  $('#chatPlaceholder').hidden = true;
+  $('#messagesLayout').classList.add('chat-active');
+  $('#chatTitle').textContent = 'Chat with ' + name;
+  msg('#messageStatus', '');
 
-    await loadChatMessages();
-  }
+  await loadChatMessages();
+}
     async function loadChatMessages() {
     if (!state.chatUser) return;
 
