@@ -147,6 +147,7 @@
 
   showDialog($('#messagesModal'));
   await loadConversations();
+  await searchMessageUsers();
 }
 
   async function loadConversations() {
@@ -211,50 +212,84 @@
       </button>`;
     }).join('');
   }
-    async function searchMessageUsers() {
-    if (!requireUser()) return;
+   async function searchMessageUsers() {
+  if (!requireUser()) return;
 
-    const term = $('#messageSearchInput').value.trim();
+  const term = $('#messageSearchInput').value.trim();
+  const output = $('#messageSearchResults');
 
-    if (!term) {
-      $('#messageSearchResults').textContent = 'Enter a name or username.';
-      return;
-    }
+  output.innerHTML = '<p class="tiny-note">Loading contacts...</p>';
 
+  let contacts = [];
+  let error = null;
+
+  if (term) {
     const pattern = `%${term}%`;
 
     const [names, usernames] = await Promise.all([
-      db.from('profiles').select('id,display_name,username')
+      db.from('profiles')
+        .select('id,display_name,username')
         .neq('id', state.user.id)
-        .ilike('display_name', pattern).limit(10),
+        .ilike('display_name', pattern)
+        .limit(100),
 
-      db.from('profiles').select('id,display_name,username')
+      db.from('profiles')
+        .select('id,display_name,username')
         .neq('id', state.user.id)
-        .ilike('username', pattern).limit(10)
+        .ilike('username', pattern)
+        .limit(100)
     ]);
 
-    if (names.error || usernames.error) {
-      $('#messageSearchResults').textContent =
-        names.error?.message || usernames.error?.message;
-      return;
-    }
+    error = names.error || usernames.error;
 
     const results = new Map();
 
     [...(names.data || []), ...(usernames.data || [])]
       .forEach(p => results.set(p.id, p));
 
-    $('#messageSearchResults').innerHTML = results.size
-      ? [...results.values()].map(p =>
-          `<button type="button" class="action-btn"
-            data-chat-user="${esc(p.id)}"
-            data-chat-name="${esc(p.display_name || 'Member')}"
-            data-chat-username="${esc(p.username || 'member')}">
-            ${esc(p.display_name || 'Member')} — Message
-          </button>`
-        ).join('')
-      : '<p class="tiny-note">No members found.</p>';
+    contacts = [...results.values()];
+  } else {
+    const result = await db.from('profiles')
+      .select('id,display_name,username')
+      .neq('id', state.user.id)
+      .order('display_name', { ascending: true })
+      .limit(500);
+
+    contacts = result.data || [];
+    error = result.error;
   }
+
+  if (error) {
+    output.textContent = error.message;
+    return;
+  }
+
+  output.innerHTML = contacts.length
+    ? contacts.map(p => {
+        const name = p.display_name || 'Member';
+        const username = p.username || 'member';
+        const initial = name.trim().charAt(0).toUpperCase() || 'U';
+
+        return `
+          <button type="button"
+            class="contact-item"
+            data-chat-user="${esc(p.id)}"
+            data-chat-name="${esc(name)}"
+            data-chat-username="${esc(username)}">
+
+            <span class="contact-avatar">${esc(initial)}</span>
+
+            <span class="contact-details">
+              <strong>${esc(name)}</strong>
+              <small>@${esc(username)}</small>
+            </span>
+
+            <span class="contact-arrow">›</span>
+          </button>
+        `;
+      }).join('')
+    : '<p class="tiny-note">No contacts found.</p>';
+}
    async function openChat(userId, name, username) {
   if (!requireUser()) return;
 
