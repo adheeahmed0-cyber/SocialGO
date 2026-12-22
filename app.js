@@ -485,6 +485,15 @@
   document.addEventListener('click', (event) => {
     const messagesButton = event.target.closest('#messagesBtn');
     if (messagesButton) { openMessages(); return; }
+    const chatBack = event.target.closest('#chatBackBtn');
+if (chatBack) {
+  state.chatUser = null;
+  $('#chatPanel').hidden = true;
+  $('#chatPlaceholder').hidden = false;
+  $('#messagesLayout').classList.remove('chat-active');
+  msg('#messageStatus', '');
+  return;
+}
     const chat=event.target.closest('[data-chat-user]'); if(chat){openChat(chat.dataset.chatUser,chat.dataset.chatName,chat.dataset.chatUsername);return;}
     const like=event.target.closest('[data-like-id]'); if(like){toggleLike(like.dataset.likeId);return;}
     const comment=event.target.closest('[data-comment-id]'); if(comment){openComments(comment.dataset.commentId);return;}
