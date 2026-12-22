@@ -74,7 +74,81 @@
     }
     renderFeed(state.videos, myFollowIds);
   }
+  async function loadFollowingProfiles() {
+  state.view = 'following';
+  state.feedMode = 'following';
+  state.profileUserId = null;
 
+  $('#profilePanel').hidden = true;
+  $('#feed').hidden = false;
+  $('#welcomeRow').hidden = false;
+
+  $('#feedTitle').textContent = 'People You Follow';
+  $('#feedEyebrow').textContent = 'YOUR FOLLOWING';
+
+  setActiveNavigation();
+
+  if (!requireConfig()) return;
+
+  if (!requireUser()) {
+    emptyState('Login Required', 'Log in to see the people you follow.');
+    return;
+  }
+
+  $('#feed').innerHTML = '<div class="empty-state"><h3>Loading following...</h3></div>';
+
+  const { data: follows, error } = await db
+    .from('follows')
+    .select('following_id')
+    .eq('follower_id', state.user.id);
+
+  if (error) {
+    emptyState('Could not load following', error.message);
+    return;
+  }
+
+  const ids = (follows || []).map(x => x.following_id);
+
+  if (!ids.length) {
+    emptyState('No following yet', 'Discover creators and follow them to see them here.');
+    return;
+  }
+
+  const { data: profiles, error: profileError } = await db
+    .from('profiles')
+    .select('id,display_name,username,bio')
+    .in('id', ids)
+    .order('display_name', { ascending: true });
+
+  if (profileError) {
+    emptyState('Could not load profiles', profileError.message);
+    return;
+  }
+
+  $('#feed').innerHTML = (profiles || []).map(p => `
+    <article class="following-profile-card">
+      <button class="avatar profile-link"
+        data-profile-id="${esc(p.id)}">
+        ${esc(initials(p.display_name || 'Member'))}
+      </button>
+
+      <div class="following-profile-meta">
+        <strong>
+          <button class="action-btn profile-link"
+            data-profile-id="${esc(p.id)}">
+            ${esc(p.display_name || 'Member')}
+          </button>
+        </strong>
+        <small>@${esc(p.username || 'member')}</small>
+      </div>
+
+      <button class="outline-btn"
+        data-profile-id="${esc(p.id)}">
+        View Profile
+      </button>
+    </article>
+  `).join('');
+}
   function renderFeed(videos, followIds = new Set()) {
     const term = state.search.trim().toLowerCase();
     const filtered = videos.filter(v => !term || [v.title,v.description,v.category,v.profiles?.display_name,v.profiles?.username].some(x => String(x || '').toLowerCase().includes(term)));
@@ -577,10 +651,12 @@ if (chatBack) {
 
   document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
     const view=btn.dataset.view;
-    if(view==='home')loadFeed('all'); else if(view==='following')loadFeed('following'); else openProfile();
+    if(view==='home')loadFeed('all');
+  else if(view==='following')loadFollowingProfiles();
+  else openProfile();
   }));
   $('#forYouTab').addEventListener('click',()=>loadFeed('all'));
-  $('#followingTab').addEventListener('click',()=>loadFeed('following'));
+  $('#followingTab').addEventListener('click', loadFollowingProfiles);
   $('#createBtn').addEventListener('click',openCreate); $('#mobileCreate').addEventListener('click',openCreate);
   $('#authBtn').addEventListener('click',async()=>{ if(state.user){const {error}=await db.auth.signOut();if(error)toast(error.message);else toast('Logged out.');}else openAuth(); });
   $('#authForm').addEventListener('submit',handleAuth); $('#uploadForm').addEventListener('submit',handleUpload); $('#commentForm').addEventListener('submit',handleComment); $('#editProfileForm').addEventListener('submit',handleEditProfile);
