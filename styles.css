@@ -372,3 +372,20 @@ body.light{--bg:#f4f5f1;--panel:#fff;--panel2:#f6f7f2;--line:#e1e3dc;--text:#202
   margin-top: 5px;
   opacity: 0.7;
 }
+/* Double-click to reveal delete option */
+
+.delete-message-btn {
+  display: none;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: #dc3545;
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chat-message-bubble.show-delete .delete-message-btn {
+  display: inline-block;
+}
