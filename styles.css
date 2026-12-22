@@ -597,3 +597,39 @@ body.light{--bg:#f4f5f1;--panel:#fff;--panel2:#f6f7f2;--line:#e1e3dc;--text:#202
 .google-login-icon svg {
   display: block;
 }
+/* Full Width Google Login Button */
+
+.google-login-wide {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: #ffffff;
+  color: #333333;
+  border: 1px solid #dadce0;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.google-login-wide:hover {
+  background: #f7f8fa;
+  border-color: #b8bec7;
+  box-shadow: 0 2px 7px rgba(0,0,0,.10);
+}
+
+.google-login-wide:active {
+  transform: scale(.98);
+}
+
+.google-login-wide svg {
+  flex-shrink: 0;
+}
