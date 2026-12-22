@@ -483,6 +483,20 @@
 
   // Global event delegation for cards, including profile cards.
   document.addEventListener('click', (event) => {
+    const menuToggle = event.target.closest('#menuToggle');
+const sidebar = document.querySelector('.sidebar');
+
+if (menuToggle) {
+  sidebar.classList.toggle('mobile-open');
+  return;
+}
+
+if (
+  sidebar.classList.contains('mobile-open') &&
+  !event.target.closest('.sidebar')
+) {
+  sidebar.classList.remove('mobile-open');
+}
     const messagesButton = event.target.closest('#messagesBtn');
     if (messagesButton) { openMessages(); return; }
     const chatBack = event.target.closest('#chatBackBtn');
