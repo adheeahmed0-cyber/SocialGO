@@ -282,3 +282,19 @@ body.light{--bg:#f4f5f1;--panel:#fff;--panel2:#f6f7f2;--line:#e1e3dc;--text:#202
     padding: 10px;
   }
 }
+/* Mobile Menu Button */
+.menu-toggle {
+  display: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 25px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+}
