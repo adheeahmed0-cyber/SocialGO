@@ -454,6 +454,8 @@
 
   // Global event delegation for cards, including profile cards.
   document.addEventListener('click', (event) => {
+    const messagesButton = event.target.closest('#messagesBtn');
+    if (messagesButton) { openMessages(); return; }
     const chat=event.target.closest('[data-chat-user]'); if(chat){openChat(chat.dataset.chatUser,chat.dataset.chatName,chat.dataset.chatUsername);return;}
     const like=event.target.closest('[data-like-id]'); if(like){toggleLike(like.dataset.likeId);return;}
     const comment=event.target.closest('[data-comment-id]'); if(comment){openComments(comment.dataset.commentId);return;}
