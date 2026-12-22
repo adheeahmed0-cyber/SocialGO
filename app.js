@@ -664,7 +664,13 @@ if (chatBack) {
   $('#messageSearchBtn').addEventListener('click', searchMessageUsers);
   $('#messageForm').addEventListener('submit', sendMessage);
   $('#videoFile').addEventListener('change',()=>{const file=$('#videoFile').files[0];$('#fileName').textContent=file?`${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`:'MP4, WebM or another browser-supported video · max 50 MB on the free starter setup';});
-  $('#searchInput').addEventListener('input',event=>{state.search=event.target.value;if(state.view==='home'||state.view==='following')renderFeed(state.videos);});
+  $('#searchInput').addEventListener('input', event => {
+  state.search = event.target.value;
+
+  if (state.view === 'home') {
+    renderFeed(state.videos);
+  }
+});
   $('#themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
   $('#year').textContent=new Date().getFullYear();
 
