@@ -563,3 +563,37 @@ body.light{--bg:#f4f5f1;--panel:#fff;--panel2:#f6f7f2;--line:#e1e3dc;--text:#202
 .contact-details small {
   font-size: 12px;
 }
+/* SocialGO Google Login Circle */
+
+.google-login-container {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.google-login-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(128,128,128,.25);
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: .2s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+
+.google-login-icon:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+}
+
+.google-login-icon:active {
+  transform: scale(.94);
+}
+
+.google-login-icon svg {
+  display: block;
+}
