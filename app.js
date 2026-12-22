@@ -306,6 +306,7 @@
           <strong>${m.sender_id === state.user.id ? 'You' : esc(state.chatUser.name)}</strong>
           <p>${esc(m.content)}</p>
           <small>${esc(when(m.created_at))}</small>
+
           ${m.sender_id === state.user.id ? `
             <button type="button"
               class="delete-message-btn"
@@ -317,7 +318,6 @@
       </div>
     `).join('')
   : '<p class="tiny-note">Start your conversation!</p>';
-
     const unread = incoming.filter(m => !m.read_at).map(m => m.id);
 
     if (unread.length) {
