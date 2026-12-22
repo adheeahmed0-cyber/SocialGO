@@ -337,6 +337,31 @@
     await loadChatMessages();
     await loadConversations();
   }
+    function subscribeToMessages() {
+    if (!state.user || state.messagesChannel) return;
+
+    state.messagesChannel = db
+      .channel(`messages-${state.user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `receiver_id=eq.${state.user.id}`
+        },
+        (payload) => {
+          loadConversations();
+
+          if (state.chatUser?.id === payload.new.sender_id) {
+            loadChatMessages();
+          }
+        }
+      )
+      .subscribe((status) => {
+        console.log('Messages realtime:', status);
+      });
+  }
   function openAuth() {
     if (!requireConfig()) return;
     state.authMode = 'login'; updateAuthMode(); msg('#authMessage',''); showDialog($('#authModal'));
@@ -483,11 +508,30 @@
 
   async function boot() {
     if(!configured){$('#configWarning').hidden=false;emptyState('Connect your SocialGO backend','Add your Supabase URL and publishable key in config.js, then run the SQL setup.');return;}
-    const {data:{session}}=await db.auth.getSession(); state.user=session?.user||null; await loadMyProfile(); await loadFeed('all');
+    const {data:{session}}=await db.auth.getSession();
+state.user=session?.user||null;
+await loadMyProfile();
+if (state.user) subscribeToMessages();
+await loadFeed('all');
     db.auth.onAuthStateChange(async(_event,sessionNow)=>{
       state.user=sessionNow?.user||null;
       // Avoid Supabase auth callback deadlocks by deferring follow-up requests.
-      setTimeout(async()=>{await loadMyProfile(); if(state.view==='profile')await openProfile(state.user?.id);else await loadFeed(state.feedMode);},0);
+      setTimeout(async()=>{
+  await loadMyProfile();
+
+  if (state.user) {
+    subscribeToMessages();
+  } else if (state.messagesChannel) {
+    await db.removeChannel(state.messagesChannel);
+    state.messagesChannel = null;
+  }
+
+  if (state.view === 'profile') {
+    await openProfile(state.user?.id);
+  } else {
+    await loadFeed(state.feedMode);
+  }
+}, 0);
     });
   }
   boot();
