@@ -134,7 +134,209 @@
     const isFollowing = followIds.has(v.user_id);
     return `<article class="video-card" data-video-id="${esc(v.id)}"><video class="video-frame" controls playsinline preload="metadata" src="${esc(v.video_url)}"></video><div class="video-info"><div class="creator-line"><div class="avatar">${esc(initials(author))}</div><div class="creator-meta"><strong>${esc(author)}</strong><small>@${esc(v.profiles?.username || 'member')} · ${esc(when(v.created_at))}</small></div>${!own&&state.user?`<button class="follow-btn ${isFollowing?'following':''}" data-follow-id="${esc(v.user_id)}">${isFollowing?'Following ✓':'＋ Follow'}</button>`:''}</div><h3>${esc(v.title)}</h3><p class="description">${esc(v.description||'')}</p><div class="video-meta"><span>${esc(v.category||'General')}</span><span>${(v.likes||[]).length} likes · ${(v.comments||[]).length} comments</span></div><div class="video-actions"><button class="action-btn like-btn ${liked?'liked':''}" data-like-id="${esc(v.id)}">${liked?'♥':'♡'} ${(v.likes||[]).length}</button><button class="action-btn comment-btn" data-comment-id="${esc(v.id)}">▢ Comment (${(v.comments||[]).length})</button>${own?`<button class="action-btn delete-btn" data-delete-id="${esc(v.id)}">Delete</button>`:''}</div></div></article>`;
   }
+  async function openMessages() {
+    if (!requireConfig() || !requireUser()) return;
 
+    state.chatUser = null;
+    $('#messageSearchInput').value = '';
+    $('#messageSearchResults').innerHTML = '';
+    $('#chatPanel').hidden = true;
+    msg('#messageStatus', '');
+
+    showDialog($('#messagesModal'));
+    await loadConversations();
+  }
+
+  async function loadConversations() {
+    const [sent, received] = await Promise.all([
+      db.from('messages').select('*')
+        .eq('sender_id', state.user.id)
+        .order('created_at', {ascending:false}),
+      db.from('messages').select('*')
+        .eq('receiver_id', state.user.id)
+        .order('created_at', {ascending:false})
+    ]);
+
+    if (sent.error || received.error) {
+      $('#conversationList').textContent =
+        sent.error?.message || received.error?.message;
+      return;
+    }
+
+    const all = [...(sent.data || []), ...(received.data || [])]
+      .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+
+    const latest = new Map();
+
+    all.forEach(m => {
+      const other = m.sender_id === state.user.id
+        ? m.receiver_id : m.sender_id;
+      if (!latest.has(other)) latest.set(other, m);
+    });
+
+    const ids = [...latest.keys()];
+
+    if (!ids.length) {
+      $('#conversationList').innerHTML =
+        '<p class="tiny-note">No conversations yet. Search for a member to start chatting!</p>';
+      return;
+    }
+
+    const {data: profiles, error} = await db.from('profiles')
+      .select('id,display_name,username')
+      .in('id', ids);
+
+    if (error) {
+      $('#conversationList').textContent = error.message;
+      return;
+    }
+
+    const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+
+    $('#conversationList').innerHTML = ids.map(id => {
+      const p = profileMap.get(id) || {};
+      const name = p.display_name || 'Member';
+      const username = p.username || 'member';
+      const last = latest.get(id);
+
+      return `<button type="button" class="action-btn"
+        style="display:block;width:100%;text-align:left;margin:8px 0"
+        data-chat-user="${esc(id)}"
+        data-chat-name="${esc(name)}"
+        data-chat-username="${esc(username)}">
+        <strong>${esc(name)}</strong><br>
+        <small>@${esc(username)} · ${esc(last.content.slice(0,60))}</small>
+      </button>`;
+    }).join('');
+  }
+    async function searchMessageUsers() {
+    if (!requireUser()) return;
+
+    const term = $('#messageSearchInput').value.trim();
+
+    if (!term) {
+      $('#messageSearchResults').textContent = 'Enter a name or username.';
+      return;
+    }
+
+    const pattern = `%${term}%`;
+
+    const [names, usernames] = await Promise.all([
+      db.from('profiles').select('id,display_name,username')
+        .neq('id', state.user.id)
+        .ilike('display_name', pattern).limit(10),
+
+      db.from('profiles').select('id,display_name,username')
+        .neq('id', state.user.id)
+        .ilike('username', pattern).limit(10)
+    ]);
+
+    if (names.error || usernames.error) {
+      $('#messageSearchResults').textContent =
+        names.error?.message || usernames.error?.message;
+      return;
+    }
+
+    const results = new Map();
+
+    [...(names.data || []), ...(usernames.data || [])]
+      .forEach(p => results.set(p.id, p));
+
+    $('#messageSearchResults').innerHTML = results.size
+      ? [...results.values()].map(p =>
+          `<button type="button" class="action-btn"
+            data-chat-user="${esc(p.id)}"
+            data-chat-name="${esc(p.display_name || 'Member')}"
+            data-chat-username="${esc(p.username || 'member')}">
+            ${esc(p.display_name || 'Member')} — Message
+          </button>`
+        ).join('')
+      : '<p class="tiny-note">No members found.</p>';
+  }
+    async function openChat(userId, name, username) {
+    if (!requireUser()) return;
+
+    state.chatUser = {
+      id: userId,
+      name: name,
+      username: username
+    };
+
+    $('#chatPanel').hidden = false;
+    $('#chatTitle').textContent = 'Chat with ' + name;
+    msg('#messageStatus', '');
+
+    await loadChatMessages();
+  }
+    async function loadChatMessages() {
+    if (!state.chatUser) return;
+
+    const other = state.chatUser.id;
+
+    const [sent, received] = await Promise.all([
+      db.from('messages').select('*')
+        .eq('sender_id', state.user.id)
+        .eq('receiver_id', other)
+        .order('created_at', {ascending:true}),
+
+      db.from('messages').select('*')
+        .eq('sender_id', other)
+        .eq('receiver_id', state.user.id)
+        .order('created_at', {ascending:true})
+    ]);
+
+    if (sent.error || received.error) {
+      $('#messagesList').textContent =
+        sent.error?.message || received.error?.message;
+      return;
+    }
+
+    const incoming = received.data || [];
+    const all = [...(sent.data || []), ...incoming]
+      .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+
+    $('#messagesList').innerHTML = all.length
+      ? all.map(m => `
+          <div class="comment-item">
+            <strong>${m.sender_id === state.user.id ? 'You' : esc(state.chatUser.name)}</strong>
+            <small>${esc(when(m.created_at))}</small>
+            <p>${esc(m.content)}</p>
+          </div>
+        `).join('')
+      : '<p class="tiny-note">Start your conversation!</p>';
+
+    const unread = incoming.filter(m => !m.read_at).map(m => m.id);
+
+    if (unread.length) {
+      await db.from('messages').update({
+        read_at: new Date().toISOString()
+      }).in('id', unread).eq('receiver_id', state.user.id);
+    }
+  }
+    async function sendMessage(event) {
+    event.preventDefault();
+
+    if (!requireUser() || !state.chatUser) return;
+
+    const content = $('#messageInput').value.trim();
+    if (!content) return;
+
+    const {error} = await db.from('messages').insert({
+      sender_id: state.user.id,
+      receiver_id: state.chatUser.id,
+      content: content
+    });
+
+    if (error) {
+      msg('#messageStatus', error.message, true);
+      return;
+    }
+
+    $('#messageInput').value = '';
+    msg('#messageStatus', '');
+    await loadChatMessages();
+    await loadConversations();
+  }
   function openAuth() {
     if (!requireConfig()) return;
     state.authMode = 'login'; updateAuthMode(); msg('#authMessage',''); showDialog($('#authModal'));
@@ -252,6 +454,7 @@
 
   // Global event delegation for cards, including profile cards.
   document.addEventListener('click', (event) => {
+    const chat=event.target.closest('[data-chat-user]'); if(chat){openChat(chat.dataset.chatUser,chat.dataset.chatName,chat.dataset.chatUsername);return;}
     const like=event.target.closest('[data-like-id]'); if(like){toggleLike(like.dataset.likeId);return;}
     const comment=event.target.closest('[data-comment-id]'); if(comment){openComments(comment.dataset.commentId);return;}
     const follow=event.target.closest('[data-follow-id]'); if(follow){toggleFollow(follow.dataset.followId);return;}
@@ -268,6 +471,9 @@
   $('#createBtn').addEventListener('click',openCreate); $('#mobileCreate').addEventListener('click',openCreate);
   $('#authBtn').addEventListener('click',async()=>{ if(state.user){const {error}=await db.auth.signOut();if(error)toast(error.message);else toast('Logged out.');}else openAuth(); });
   $('#authForm').addEventListener('submit',handleAuth); $('#uploadForm').addEventListener('submit',handleUpload); $('#commentForm').addEventListener('submit',handleComment); $('#editProfileForm').addEventListener('submit',handleEditProfile);
+  $('#messagesBtn').addEventListener('click', openMessages);
+  $('#messageSearchBtn').addEventListener('click', searchMessageUsers);
+  $('#messageForm').addEventListener('submit', sendMessage);
   $('#videoFile').addEventListener('change',()=>{const file=$('#videoFile').files[0];$('#fileName').textContent=file?`${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`:'MP4, WebM or another browser-supported video · max 50 MB on the free starter setup';});
   $('#searchInput').addEventListener('input',event=>{state.search=event.target.value;if(state.view==='home'||state.view==='following')renderFeed(state.videos);});
   $('#themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
