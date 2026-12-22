@@ -660,6 +660,31 @@ if (chatBack) {
   $('#createBtn').addEventListener('click',openCreate); $('#mobileCreate').addEventListener('click',openCreate);
   $('#authBtn').addEventListener('click',async()=>{ if(state.user){const {error}=await db.auth.signOut();if(error)toast(error.message);else toast('Logged out.');}else openAuth(); });
   $('#authForm').addEventListener('submit',handleAuth); $('#uploadForm').addEventListener('submit',handleUpload); $('#commentForm').addEventListener('submit',handleComment); $('#editProfileForm').addEventListener('submit',handleEditProfile);
+  const googleLoginBtn = $('#googleLoginBtn');
+
+if (googleLoginBtn) {
+  googleLoginBtn.addEventListener('click', async () => {
+    if (!requireConfig()) return;
+
+    googleLoginBtn.disabled = true;
+    msg('#authMessage', 'Connecting to Google...');
+
+    try {
+      const { error } = await db.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: 'https://adheeahmed0-cyber.github.io/SocialGO/'
+        }
+      });
+
+      if (error) throw error;
+
+    } catch (error) {
+      msg('#authMessage', error.message, true);
+      googleLoginBtn.disabled = false;
+    }
+  });
+}
   $('#messagesBtn').addEventListener('click', openMessages);
   $('#messageSearchBtn').addEventListener('click', searchMessageUsers);
   $('#messageForm').addEventListener('submit', sendMessage);
