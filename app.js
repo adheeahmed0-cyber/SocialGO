@@ -149,6 +149,77 @@
     </article>
   `).join('');
 }
+  let peopleSearchRequest = 0;
+
+async function searchPeople(term) {
+  const box = $('#peopleSearchResults');
+  const query = term.trim();
+  const requestId = ++peopleSearchRequest;
+
+  if (!box) return;
+
+  if (query.length < 2) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+
+  box.hidden = false;
+  box.innerHTML = '<div class="people-search-loading">Searching people...</div>';
+
+  const pattern = `%${query}%`;
+
+  const [names, usernames] = await Promise.all([
+    db.from('profiles')
+      .select('id,display_name,username')
+      .ilike('display_name', pattern)
+      .limit(10),
+
+    db.from('profiles')
+      .select('id,display_name,username')
+      .ilike('username', pattern)
+      .limit(10)
+  ]);
+
+  if (requestId !== peopleSearchRequest) return;
+
+  if (names.error || usernames.error) {
+    box.innerHTML = '<div class="people-search-loading">Could not search users.</div>';
+    return;
+  }
+
+  const results = new Map();
+
+  [...(names.data || []), ...(usernames.data || [])]
+    .forEach(user => results.set(user.id, user));
+
+  const users = [...results.values()].slice(0, 10);
+
+  box.innerHTML = users.length
+    ? users.map(user => {
+        const name = user.display_name || 'SocialGO Member';
+        const username = user.username || 'member';
+
+        return `
+          <button type="button"
+            class="people-search-item"
+            data-profile-id="${esc(user.id)}">
+
+            <span class="people-search-avatar">
+              ${esc(initials(name))}
+            </span>
+
+            <span class="people-search-details">
+              <strong>${esc(name)}</strong>
+              <small>@${esc(username)}</small>
+            </span>
+
+            <span class="people-search-arrow">›</span>
+          </button>
+        `;
+      }).join('')
+    : '<div class="people-search-loading">No users found.</div>';
+}
   function renderFeed(videos, followIds = new Set()) {
     const term = state.search.trim().toLowerCase();
     const filtered = videos.filter(v => !term || [v.title,v.description,v.category,v.profiles?.display_name,v.profiles?.username].some(x => String(x || '').toLowerCase().includes(term)));
@@ -690,10 +761,22 @@ if (googleLoginBtn) {
   $('#messageForm').addEventListener('submit', sendMessage);
   $('#videoFile').addEventListener('change',()=>{const file=$('#videoFile').files[0];$('#fileName').textContent=file?`${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`:'MP4, WebM or another browser-supported video · max 50 MB on the free starter setup';});
   $('#searchInput').addEventListener('input', event => {
-  state.search = event.target.value;
+  const term = event.target.value;
+  state.search = term;
 
   if (state.view === 'home') {
     renderFeed(state.videos);
+
+    if (configured) {
+      searchPeople(term);
+    }
+  } else {
+    const results = $('#peopleSearchResults');
+
+    if (results) {
+      results.hidden = true;
+      results.innerHTML = '';
+    }
   }
 });
   $('#themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
