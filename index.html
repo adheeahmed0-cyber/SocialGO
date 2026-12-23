@@ -180,8 +180,40 @@
   <dialog class="modal" id="editProfileModal">
     <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
     <div class="modal-heading"><span class="eyebrow">YOUR IDENTITY</span><h2>Edit profile.</h2></div>
-    <form id="editProfileForm" class="form-stack"><label>Display name<input id="editDisplayName" maxlength="40" required></label><label>Bio<textarea id="editBio" maxlength="180" rows="3"></textarea></label><button class="primary-btn full-btn">Save changes</button></form>
-    <p class="form-message" id="profileMessage" role="status"></p>
+    <form id="editProfileForm" class="form-stack">
+
+  <div class="avatar-upload-section">
+    <div class="avatar-upload-preview">
+      <img id="avatarPreview" alt="Profile photo preview" hidden>
+      <span id="avatarPreviewInitials">SG</span>
+    </div>
+
+    <div class="avatar-upload-controls">
+      <strong>Profile photo</strong>
+
+      <label for="avatarFileInput" class="outline-btn avatar-choose-btn">
+        Choose Photo
+      </label>
+
+      <input type="file" id="avatarFileInput"
+        accept="image/jpeg,image/png,image/webp">
+
+      <small>JPG, PNG or WebP · Max 2 MB</small>
+    </div>
+  </div>
+
+  <label>Display name
+    <input id="editDisplayName" maxlength="40" required>
+  </label>
+
+  <label>Bio
+    <textarea id="editBio" maxlength="180" rows="3"></textarea>
+  </label>
+
+  <button class="primary-btn full-btn" type="submit">
+    Save changes
+  </button>
+</form>
   </dialog>
 
   <div class="toast" id="toast" role="status"></div>
