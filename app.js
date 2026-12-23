@@ -25,12 +25,13 @@
     authBtn.textContent = state.user ? 'Log out' : 'Log in';
     const name = state.profile?.display_name || state.user?.email?.split('@')[0] || 'Guest';
     const side = $('#sidebarUser');
-    side.innerHTML = `<div class="avatar profile-avatar">
-  ${profile.avatar_url
-    ? `<img src="${esc(profile.avatar_url)}" alt="${esc(name)} profile photo">`
+   side.innerHTML = `<div class="avatar profile-avatar">
+  ${state.profile?.avatar_url
+    ? `<img src="${esc(state.profile.avatar_url)}" alt="${esc(name)} profile photo">`
     : esc(initials(name))}
 </div><div><strong>${esc(name)}</strong><small>${state.user ? '@' + esc(state.profile?.username || 'member') : 'Not signed in'}</small></div>`;
-    $('#createBtn').textContent = state.user ? '＋ Create' : '＋ Join to create';
+
+$('#createBtn').textContent = state.user ? '＋ Create' : '＋ Join to create';
   }
   async function loadMyProfile() {
     if (!state.user) { state.profile = null; setUserUI(); return; }
