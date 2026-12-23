@@ -151,54 +151,46 @@
 }
   let peopleSearchRequest = 0;
 
-async function searchPeople(term) {
+  async function searchPeople(term) {
   const box = $('#peopleSearchResults');
-  const query = term.trim();
+  const query = term.trim().toLowerCase();
   const requestId = ++peopleSearchRequest;
 
   if (!box) return;
 
-  if (query.length < 2) {
+  if (!query) {
     box.hidden = true;
     box.innerHTML = '';
     return;
   }
 
   box.hidden = false;
-  box.innerHTML = '<div class="people-search-loading">Searching people...</div>';
+  box.innerHTML = '<div class="people-search-loading">Searching...</div>';
 
-  const pattern = `%${query}%`;
-
-  const [names, usernames] = await Promise.all([
-    db.from('profiles')
-      .select('id,display_name,username')
-      .ilike('display_name', pattern)
-      .limit(10),
-
-    db.from('profiles')
-      .select('id,display_name,username')
-      .ilike('username', pattern)
-      .limit(10)
-  ]);
+  const { data: profiles, error } = await db
+    .from('profiles')
+    .select('id,display_name,username')
+    .neq('id', state.user.id)
+    .order('display_name', { ascending: true })
+    .limit(500);
 
   if (requestId !== peopleSearchRequest) return;
 
-  if (names.error || usernames.error) {
-    box.innerHTML = '<div class="people-search-loading">Could not search users.</div>';
+  if (error) {
+    box.innerHTML = '<div class="people-search-loading">Search error: ' + esc(error.message) + '</div>';
     return;
   }
 
-  const results = new Map();
+  const users = (profiles || []).filter(p => {
+    const name = String(p.display_name || '').toLowerCase();
+    const username = String(p.username || '').toLowerCase();
 
-  [...(names.data || []), ...(usernames.data || [])]
-    .forEach(user => results.set(user.id, user));
-
-  const users = [...results.values()].slice(0, 10);
+    return name.includes(query) || username.includes(query);
+  });
 
   box.innerHTML = users.length
     ? users.map(user => {
         const name = user.display_name || 'SocialGO Member';
-        const username = user.username || 'member';
 
         return `
           <button type="button"
@@ -211,7 +203,7 @@ async function searchPeople(term) {
 
             <span class="people-search-details">
               <strong>${esc(name)}</strong>
-              <small>@${esc(username)}</small>
+              <small>@${esc(user.username || 'member')}</small>
             </span>
 
             <span class="people-search-arrow">›</span>
