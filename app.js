@@ -259,7 +259,6 @@ $('#createBtn').textContent = state.user ? '＋ Create' : '＋ Join to create';
     const own = state.user?.id === userId;
     const name = profile.display_name || 'SocialGO member';
     $('#profilePanel').innerHTML = `<div class="profile-head"><div class="avatar">${esc(initials(name))}</div><div class="profile-details"><h2>${esc(name)}</h2><p>@${esc(profile.username || 'member')} · ${esc(profile.bio || 'Welcome to my SocialGO profile.')}</p><div class="profile-stats"><span><strong>${videosCount || 0}</strong> videos</span><span><strong>${followersCount || 0}</strong> followers</span><span><strong>${followingCount || 0}</strong> following</span></div></div>${own?'<button class="outline-btn" id="editProfileBtn">Edit profile</button>':state.user?`<button class="outline-btn ${following?'following':''}" id="profileFollowBtn" data-follow-id="${esc(userId)}">${following?'Following ✓':'＋ Follow'}</button>`:''}</div><div class="feed-toolbar"><div><span class="eyebrow">CREATOR LIBRARY</span><h2>Videos by ${esc(name)}</h2></div></div><div class="feed-grid" id="profileVideos"></div>`;
-    if (own) $('#editProfileBtn').addEventListener('click', openEditProfile);
     if (!videos?.length) $('#profileVideos').innerHTML = `<div class="empty-state"><h3>No videos published yet</h3><p>When this creator uploads a video, it will appear here.</p>${own?'<button class="primary-btn" id="profileCreate">＋ Upload video</button>':''}</div>`;
     else {
       const followSet = new Set(); if (state.user) { const {data: rows}=await db.from('follows').select('following_id').eq('follower_id',state.user.id); (rows||[]).forEach(r=>followSet.add(r.following_id)); }
@@ -783,6 +782,12 @@ document.addEventListener('dblclick', (event) => {
 
   // Global event delegation for cards, including profile cards.
   document.addEventListener('click', (event) => {
+   const editProfileButton = event.target.closest('#editProfileBtn');
+
+if (editProfileButton) {
+  openEditProfile();
+  return;
+}
    const menuToggle = event.target.closest('#menuToggle');
    const sidebar = document.querySelector('.sidebar');
 
