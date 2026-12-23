@@ -762,8 +762,7 @@ async function handleEditProfile(event) {
   } finally {
     submit.disabled = false;
   }
-}
-  
+  }
 // Double-click message to show delete option
 document.addEventListener('dblclick', (event) => {
   const bubble = event.target.closest(
