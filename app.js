@@ -10,7 +10,17 @@
   const initials = (name = 'User') => name.trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'U';
   const when = (value) => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, {month:'short',day:'numeric',year:d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined}); };
   const toast = (message) => { const el = $('#toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600); };
-  const msg = (selector, value, error = false) => { const el = $(selector); el.textContent = value || ''; el.style.color = error ? 'var(--danger)' : 'var(--accent)'; };
+  const msg = (selector, value, error = false) => {
+  const el = $(selector);
+
+  if (!el) {
+    console.warn('Missing message element:', selector);
+    return;
+  }
+
+  el.textContent = value || '';
+  el.style.color = error ? 'var(--danger)' : 'var(--accent)';
+};
   const showDialog = (el) => { if (typeof el.showModal === 'function') el.showModal(); else el.setAttribute('open',''); };
   const closeDialog = (el) => { if (typeof el.close === 'function') el.close(); else el.removeAttribute('open'); };
   const requireConfig = () => { if (!configured) { $('#configWarning').hidden = false; toast('Complete the Supabase setup first.'); return false; } return true; };
