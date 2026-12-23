@@ -262,7 +262,7 @@ $('#createBtn').textContent = state.user ? '＋ Create' : '＋ Join to create';
       db.from('videos').select('*',{count:'exact',head:true}).eq('user_id',userId),
       db.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
       db.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',userId),
-      db.from('videos').select('*,profiles!videos_user_id_fkey(display_name,username),likes(user_id),comments(id)').eq('user_id',userId).order('created_at',{ascending:false}).limit(60)
+      db.from('videos').select('*,profiles!videos_user_id_fkey(display_name,username,avatar_url),likes(user_id),comments(id)').eq('user_id',userId).order('created_at',{ascending:false}).limit(60)
     ]);
     let following = false;
     if (state.user && state.user.id !== userId) { const { data } = await db.from('follows').select('following_id').eq('follower_id',state.user.id).eq('following_id',userId).maybeSingle(); following = !!data; }
