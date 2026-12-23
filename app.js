@@ -650,17 +650,116 @@
     toast('Video deleted.'); if(state.view==='profile') await openProfile(state.profileUserId); else await loadFeed(state.feedMode);
   }
 
-  function openEditProfile() {
-    if(!requireUser())return;
-    $('#editDisplayName').value=state.profile?.display_name||''; $('#editBio').value=state.profile?.bio||''; msg('#profileMessage',''); showDialog($('#editProfileModal'));
+ function updateAvatarPreview(url, name = 'User') {
+  const img = $('#avatarPreview');
+  const initialsEl = $('#avatarPreviewInitials');
+
+  if (url) {
+    img.src = url;
+    img.hidden = false;
+    initialsEl.hidden = true;
+  } else {
+    img.removeAttribute('src');
+    img.hidden = true;
+    initialsEl.hidden = false;
+    initialsEl.textContent = initials(name);
   }
-  async function handleEditProfile(event) {
-    event.preventDefault(); if(!requireUser())return;
-    const display_name=$('#editDisplayName').value.trim(); const bio=$('#editBio').value.trim();
-    const {data,error}=await db.from('profiles').update({display_name,bio}).eq('id',state.user.id).select().single();
-    if(error){msg('#profileMessage',error.message,true);return;}
-    state.profile=data; setUserUI(); closeDialog($('#editProfileModal')); toast('Profile updated.'); await openProfile(state.user.id);
+}
+
+function openEditProfile() {
+  if (!requireUser()) return;
+
+  $('#editDisplayName').value = state.profile?.display_name || '';
+  $('#editBio').value = state.profile?.bio || '';
+  $('#avatarFileInput').value = '';
+
+  updateAvatarPreview(
+    state.profile?.avatar_url || '',
+    state.profile?.display_name || 'User'
+  );
+
+  msg('#profileMessage', '');
+  showDialog($('#editProfileModal'));
+}
+
+async function handleEditProfile(event) {
+  event.preventDefault();
+
+  if (!requireUser()) return;
+
+  const display_name = $('#editDisplayName').value.trim();
+  const bio = $('#editBio').value.trim();
+  const file = $('#avatarFileInput').files[0];
+  const submit = $('#editProfileForm button[type="submit"]');
+
+  if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    msg('#profileMessage', 'Choose JPG, PNG or WebP image.', true);
+    return;
   }
+
+  if (file && file.size > 2 * 1024 * 1024) {
+    msg('#profileMessage', 'Image must be smaller than 2 MB.', true);
+    return;
+  }
+
+  submit.disabled = true;
+  msg('#profileMessage', 'Saving profile...');
+
+  try {
+    let avatar_url = state.profile?.avatar_url || null;
+
+    if (file) {
+      const safeName = file.name
+        .replace(/[^a-zA-Z0-9._-]/g, '_')
+        .slice(-70);
+
+      const path = `${state.user.id}/${crypto.randomUUID()}-${safeName}`;
+
+      const { error: uploadError } = await db.storage
+        .from('avatars')
+        .upload(path, file, {
+          cacheControl: '3600',
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicData } = db.storage
+        .from('avatars')
+        .getPublicUrl(path);
+
+      avatar_url = publicData.publicUrl;
+    }
+
+    const { data, error } = await db
+      .from('profiles')
+      .update({
+        display_name,
+        bio,
+        avatar_url
+      })
+      .eq('id', state.user.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    state.profile = data;
+    setUserUI();
+
+    closeDialog($('#editProfileModal'));
+    toast('Profile updated successfully!');
+
+    await openProfile(state.user.id);
+
+  } catch (error) {
+    msg('#profileMessage', error.message, true);
+  } finally {
+    submit.disabled = false;
+  }
+}
+  
 // Double-click message to show delete option
 document.addEventListener('dblclick', (event) => {
   const bubble = event.target.closest(
@@ -723,6 +822,28 @@ if (chatBack) {
   $('#createBtn').addEventListener('click',openCreate); $('#mobileCreate').addEventListener('click',openCreate);
   $('#authBtn').addEventListener('click',async()=>{ if(state.user){const {error}=await db.auth.signOut();if(error)toast(error.message);else toast('Logged out.');}else openAuth(); });
   $('#authForm').addEventListener('submit',handleAuth); $('#uploadForm').addEventListener('submit',handleUpload); $('#commentForm').addEventListener('submit',handleComment); $('#editProfileForm').addEventListener('submit',handleEditProfile);
+  $('#avatarFileInput').addEventListener('change', event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size > 2 * 1024 * 1024) {
+    toast('Choose JPG, PNG or WebP under 2 MB.');
+    event.target.value = '';
+    return;
+  }
+
+  const preview = $('#avatarPreview');
+  const initialsEl = $('#avatarPreviewInitials');
+  const url = URL.createObjectURL(file);
+
+  preview.src = url;
+  preview.hidden = false;
+  initialsEl.hidden = true;
+
+  preview.onload = () => URL.revokeObjectURL(url);
+});
   const googleLoginBtn = $('#googleLoginBtn');
 
 if (googleLoginBtn) {
